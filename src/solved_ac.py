@@ -26,12 +26,21 @@ def get_user_data(config: AppConfig) -> UserProfile | None:
 
     if response.status_code != 200:
         return None
-    
+
     user_data = response.json()
+
+    url = f"https://solved.ac/api/v4/rankings/users/search?q={config.user_name}&sort=rating"
+    response = requests.get(url, headers=headers)
+
+    if response.status_code != 200:
+        return None
+
+    ranking_data = response.json()
+
     profile = UserProfile()
     profile.streak = str(user_data["currentStreak"]).strip()
     profile.solved = str(user_data["solvedCount"]).strip()
-    profile.rank = user_data["rank"]
+    profile.rank = ranking_data['exact']["rank"]
     profile.tier = num_to_tier(user_data["tier"]).strip()
 
     # 추정
