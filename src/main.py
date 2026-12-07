@@ -11,6 +11,7 @@ def main() -> None:
         run_application(config)
     except (ValueError, UserNotFoundError) as error:
         print(error)
+        exit(1)
 
 
 if __name__ == "__main__":
