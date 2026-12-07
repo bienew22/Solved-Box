@@ -28,23 +28,36 @@ def get_user_data(config: AppConfig) -> UserProfile | None:
         return None
     
     user_data = response.json()
-    class_add = {"none": "", "silver": "+", "gold": "++"}
-
     profile = UserProfile()
-    #profile.streak = str(streak_data["currentStreak"]).strip()
+    profile.streak = str(user_data["currentStreak"]).strip()
     profile.solved = str(user_data["solvedCount"]).strip()
     profile.rank = user_data["rank"]
     profile.tier = num_to_tier(user_data["tier"]).strip()
+
+    # 추정
+    # class(취득), plus(+), star(*), starPlus(?), stars(?) (이렇게 상태가 존재)
+    # class : 값이 존재 1, 2, 3...
+    # plus : classPlus 값이 T : 카데고리 별 50% 이상 solve
+    # star : classStar 값이 T : 필수 문제 올 solve
+    # starPlus : classPlus + classStar 값이 T
+    # stars : classStars 값이 T 으로 추정 (모든 문제 올 solve)
     profile.classValue = (
         str(user_data["class"])
-        + ("+" if user_data["classPlus"] else "")
-        # 아직 class 기능이 완전히 구현되지 않음. 현재는 plus 여부만 반영된거 같음.
-        # + class_add[str(user_data["classDecoration"])]
+        + (
+            "☆☆" if user_data["classStars"]
+            else ("☆" if user_data["classStar"] else "")
+            + ("+" if user_data["classPlus"] else "")
+        )
     )
-    profile.arena = num_to_arena_tier(
-        user_data["arenaTier"], user_data["arenaRating"]
-    ).strip()
+
+    # 임시 비활성화 : 아직 아레나 티어 관련 정보가 완전히 구현되지 않음.
+    profile.arena = "Unrated"
+    #profile.arena = num_to_arena_tier(
+    #    user_data["arenaTier"], user_data["arenaRating"]
+    #).strip()
+
     profile.rating = user_data["rating"]
+
     profile.need_rating, profile.now_rating = get_need_rating(
         user_data["tier"], profile.rating
     )
