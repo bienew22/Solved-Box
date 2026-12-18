@@ -45,11 +45,16 @@ def get_user_data(config: AppConfig) -> UserProfile | None:
 
     # 추정
     # class(취득), plus(+), star(*), starPlus(?), stars(?) (이렇게 상태가 존재)
-    # class : 값이 존재 1, 2, 3...
-    # plus : classPlus 값이 T : 카데고리 별 50% 이상 solve
-    # star : classStar 값이 T : 필수 문제 올 solve
-    # starPlus : classPlus + classStar 값이 T
-    # stars : classStars 값이 T 으로 추정 (모든 문제 올 solve)
+    # class : class 등급 값이 존재 (1, 2, 3...)
+    #       - 필수 문제 50% 해결
+    # plus : classPlus 값이 T
+    #       - 3 클래스 이상 부터 해당하는 모든 카테고리의 문제 50% 이상 해결
+    # star : classStar 값이 T
+    #       - 필수 문제 모두 해결
+    # starPlus : classPlus & classStar 값이 T
+    #       - plus 조건과 start 모두 만족
+    # stars : classStars 값이 T 
+    #       - 해당 클래스의 모든 문제 올 solve
     profile.classValue = (
         str(user_data["class"])
         + (
